@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>饭搭子 - Food Friends</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:#F5F5F5; max-width:430px; margin:0 auto; min-height:100vh; position:relative; }
+:root { --primary:#FF6B35; --bg:#FFF8F0; --card:#FFF; --text:#333; --sub:#999; --border:#EEE; --green:#4CAF50; --red:#F44336; }
+.auth-page { display:flex; flex-direction:column; justify-content:center; min-height:100vh; padding:24px; background:var(--bg); }
+.auth-page h1 { font-size:36px; text-align:center; color:var(--primary); margin-bottom:8px; }
+.auth-page .subtitle { text-align:center; color:var(--sub); margin-bottom:40px; font-size:15px; }
+.input { width:100%; border:1px solid #DDD; border-radius:12px; padding:14px; margin-bottom:12px; font-size:16px; outline:none; background:#FFF; }
+.input:focus { border-color:var(--primary); }
+.btn { width:100%; background:var(--primary); color:#FFF; border:none; border-radius:12px; padding:16px; font-size:18px; font-weight:bold; cursor:pointer; margin-top:8px; }
+.btn:hover { opacity:0.9; } .btn:disabled { opacity:0.5; }
+.btn-outline { background:none; border:1px solid var(--primary); color:var(--primary); }
+.btn-sm { width:auto; padding:6px 14px; font-size:13px; margin:0 4px; }
+.btn-green { background:var(--green); }
+.btn-red { background:var(--red); }
+.link { text-align:center; color:var(--primary); margin-top:16px; cursor:pointer; font-size:15px; }
+.app { display:none; flex-direction:column; min-height:100vh; }
+.app.active { display:flex; }
+.header { background:var(--primary); color:#FFF; padding:16px 20px; font-size:18px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; }
+.header .back { cursor:pointer; font-size:22px; }
+.content { flex:1; overflow-y:auto; padding-bottom:70px; }
+.tabs { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:#FFF; display:flex; border-top:1px solid #EEE; z-index:100; }
+.tab { flex:1; text-align:center; padding:10px 0 8px; cursor:pointer; color:var(--sub); font-size:12px; }
+.tab.active { color:var(--primary); }
+.tab .icon { font-size:22px; display:block; margin-bottom:2px; }
+.card { background:var(--card); border-radius:12px; padding:16px; margin:12px; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+.card:hover { box-shadow:0 4px 16px rgba(0,0,0,0.1); cursor:pointer; }
+.card-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.cuisine-tag { background:#FFF0E8; color:var(--primary); padding:4px 10px; border-radius:12px; font-size:13px; font-weight:600; display:inline-block; }
+.card-title { font-size:17px; font-weight:bold; color:var(--text); margin-bottom:4px; }
+.card-desc { font-size:14px; color:#666; margin-bottom:8px; }
+.card-footer { display:flex; justify-content:space-between; font-size:13px; color:var(--sub); }
+.fab { position:fixed; bottom:80px; right:calc(50% - 195px); width:56px; height:56px; border-radius:28px; background:var(--primary); color:#FFF; border:none; font-size:28px; cursor:pointer; box-shadow:0 4px 12px rgba(255,107,53,0.4); z-index:99; }
+.form-group { margin:16px; }
+.form-group label { display:block; font-size:15px; font-weight:600; color:var(--text); margin-bottom:8px; }
+.tag-select { display:flex; flex-wrap:wrap; gap:8px; }
+.tag-option { padding:8px 14px; border-radius:20px; background:#F0F0F0; border:1px solid #E0E0E0; cursor:pointer; font-size:14px; color:#666; }
+.tag-option.selected { background:#FFF0E8; border-color:var(--primary); color:var(--primary); font-weight:600; }
+.detail-header { padding:20px; background:var(--card); }
+.info-row { display:flex; padding:12px 20px; border-bottom:1px solid var(--border); }
+.info-label { width:70px; color:var(--sub); font-size:15px; }
+.info-value { flex:1; color:var(--text); font-size:15px; }
+.participant { display:flex; align-items:center; padding:12px 20px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:6px; }
+.participant .name { flex:1; font-size:15px; min-width:80px; }
+.participant .status { font-size:13px; color:var(--sub); }
+.participant .status.accepted { color:var(--green); }
+.action-bar { padding:16px 20px; }
+.rec-card { background:var(--card); border-radius:20px; padding:32px; margin:20px; text-align:center; box-shadow:0 4px 20px rgba(0,0,0,0.08); }
+.rec-avatar { width:80px; height:80px; border-radius:40px; background:var(--primary); color:#FFF; font-size:32px; font-weight:bold; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; }
+.rec-name { font-size:22px; font-weight:bold; color:var(--text); }
+.rec-reason { font-size:15px; color:var(--primary); margin:4px 0 16px; }
+.rec-score-bar { height:6px; background:#E0E0E0; border-radius:3px; overflow:hidden; margin:8px 0 4px; }
+.rec-score-fill { height:100%; background:var(--green); border-radius:3px; }
+.rec-actions { display:flex; justify-content:center; gap:24px; margin-top:20px; }
+.rec-btn { width:70px; height:70px; border-radius:35px; border:none; font-size:16px; cursor:pointer; font-weight:bold; }
+.rec-pass { background:#EEE; color:var(--sub); }
+.rec-like { background:var(--primary); color:#FFF; }
+.level-circle { width:64px; height:64px; border-radius:32px; border:3px solid var(--primary); display:flex; align-items:center; justify-content:center; margin:0 auto 8px; font-size:18px; font-weight:bold; color:var(--primary); }
+.level-name { font-size:16px; font-weight:600; color:var(--primary); }
+.progress-bar { width:80%; height:8px; background:#E0E0E0; border-radius:4px; margin:12px auto 4px; overflow:hidden; }
+.progress-fill { height:100%; background:var(--primary); border-radius:4px; }
+.stats-row { display:flex; justify-content:center; gap:32px; margin-top:12px; }
+.stat { text-align:center; }
+.stat-num { font-size:20px; font-weight:bold; color:var(--text); }
+.stat-label { font-size:12px; color:var(--sub); }
+.profile-header { background:var(--primary); padding:30px; text-align:center; border-radius:0 0 24px 24px; color:#FFF; }
+.profile-avatar { width:72px; height:72px; border-radius:36px; background:rgba(255,255,255,0.3); display:flex; align-items:center; justify-content:center; margin:0 auto 12px; font-size:28px; font-weight:bold; }
+.profile-name { font-size:20px; font-weight:bold; }
+.menu-item { display:flex; align-items:center; padding:16px; border-bottom:1px solid var(--border); cursor:pointer; }
+.menu-icon { font-size:20px; margin-right:12px; }
+.menu-text { flex:1; font-size:16px; color:var(--text); }
+.menu-arrow { font-size:20px; color:#CCC; }
+.radar-container { width:220px; height:220px; margin:16px auto; position:relative; }
+.radar-ring { position:absolute; border:1px solid #E8E8E8; border-radius:50%; }
+.radar-dot { position:absolute; width:12px; height:12px; border-radius:6px; background:var(--primary); }
+.radar-label { position:absolute; font-size:12px; color:#666; text-align:center; width:60px; }
+.radar-center { position:absolute; text-align:center; }
+.radar-score { font-size:24px; font-weight:bold; color:var(--primary); }
+.radar-text { font-size:11px; color:var(--sub); }
+.toast { position:fixed; top:20px; left:50%; transform:translateX(-50%); background:#333; color:#FFF; padding:12px 24px; border-radius:8px; z-index:999; display:none; font-size:14px; }
+.toast.show { display:block; animation:fadeIn 0.3s; }
+@keyframes fadeIn { from{opacity:0;transform:translateX(-50%) translateY(-10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+.empty { text-align:center; padding:60px 20px; color:var(--sub); }
+.empty .emoji { font-size:48px; margin-bottom:12px; }
+.stars { display:inline-flex; gap:4px; cursor:pointer; }
+.star { font-size:28px; color:#DDD; }
+.star.active { color:#FFB800; }
+.chat-container { display:flex; flex-direction:column; height:calc(100vh - 120px); }
+.chat-messages { flex:1; overflow-y:auto; padding:12px; }
+.msg-row { margin-bottom:12px; }
+.msg-row.me { text-align:right; }
+.msg-sender { font-size:12px; color:#999; margin-bottom:2px; margin-left:4px; }
+.msg-bubble { display:inline-block; max-width:75%; padding:10px 14px; border-radius:16px; font-size:15px; line-height:1.4; }
+.msg-bubble.other { background:#FFF; color:#333; border-bottom-left-radius:4px; }
+.msg-bubble.mine { background:var(--primary); color:#FFF; border-bottom-right-radius:4px; }
+.msg-time { font-size:11px; color:#CCC; margin-top:2px; }
+.chat-input-row { display:flex; padding:8px; background:#FFF; border-top:1px solid #EEE; align-items:flex-end; }
+.chat-input-row input { flex:1; border:1px solid #DDD; border-radius:20px; padding:10px 14px; font-size:15px; outline:none; }
+.chat-input-row button { background:var(--primary); color:#FFF; border:none; border-radius:20px; padding:10px 18px; margin-left:8px; font-weight:bold; cursor:pointer; }
+.filter-bar { display:flex; gap:6px; padding:12px; background:#FFF; overflow-x:auto; flex-wrap:nowrap; }
+.filter-tag { padding:6px 12px; border-radius:16px; background:#F0F0F0; font-size:13px; color:#666; cursor:pointer; white-space:nowrap; }
+.filter-tag.active { background:#FFF0E8; color:var(--primary); font-weight:600; }
+.badge { display:inline-block; background:var(--red); color:#FFF; font-size:10px; min-width:16px; height:16px; line-height:16px; text-align:center; border-radius:8px; position:relative; top:-8px; left:-4px; padding:0 4px; }
+.conv-item { display:flex; align-items:center; padding:16px; border-bottom:1px solid var(--border); cursor:pointer; }
+.conv-avatar { width:44px; height:44px; border-radius:22px; background:var(--primary); color:#FFF; display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:bold; margin-right:12px; flex-shrink:0; }
+.conv-info { flex:1; min-width:0; }
+.conv-name { font-size:15px; font-weight:600; color:var(--text); }
+.conv-preview { font-size:13px; color:var(--sub); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+.conv-time { font-size:12px; color:#CCC; flex-shrink:0; margin-left:8px; }
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- Auth -->
+<div id="authPage" class="auth-page">
+  <h1>🍽️ 饭搭子</h1>
+  <p class="subtitle">找到口味相投的人，一起约饭</p>
+  <div id="loginForm">
+    <input class="input" id="loginUser" placeholder="用户名" autocomplete="off">
+    <input class="input" id="loginPass" placeholder="密码" type="password">
+    <button class="btn" onclick="doLogin()">登录</button>
+    <p class="link" onclick="showRegister()">还没有账号？去注册</p>
+  </div>
+  <div id="registerForm" style="display:none">
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:14px;color:#666;margin-bottom:8px">选择头像</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center" id="avatarPicker">
+        <span class="tag-option selected" onclick="pickAvatar(this)" data-v="🍕" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍕</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍜" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍜</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍣" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍣</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍔" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍔</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🌮" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🌮</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍰" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍰</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🥗" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🥗</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍗" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍗</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🧁" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🧁</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍩" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍩</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🥘" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🥘</span>
+        <span class="tag-option" onclick="pickAvatar(this)" data-v="🍱" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">🍱</span>
+      </div>
+    </div>
+    <input class="input" id="regUser" placeholder="用户名（至少3位）" autocomplete="off">
+    <input class="input" id="regNick" placeholder="昵称（选填）">
+    <input class="input" id="regPass" placeholder="密码（至少6位）" type="password">
+    <div style="margin-bottom:12px">
+      <div style="font-size:13px;color:#666;margin-bottom:6px">性别</div>
+      <div style="display:flex;gap:8px" id="genderPicker">
+        <span class="tag-option" onclick="pickGender(this)" data-v="female">👩 女</span>
+        <span class="tag-option" onclick="pickGender(this)" data-v="male">👨 男</span>
+        <span class="tag-option" onclick="pickGender(this)" data-v="other">🤫 保密</span>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:13px;color:#666;margin-bottom:6px">年龄段</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap" id="agePicker">
+        <span class="tag-option" onclick="pickAge(this)" data-v="00后">00后</span>
+        <span class="tag-option" onclick="pickAge(this)" data-v="95后">95后</span>
+        <span class="tag-option" onclick="pickAge(this)" data-v="90后">90后</span>
+        <span class="tag-option" onclick="pickAge(this)" data-v="85后">85后</span>
+        <span class="tag-option" onclick="pickAge(this)" data-v="80后">80后</span>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:13px;color:#666;margin-bottom:6px">个人标签（多选）</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap" id="tagsPicker">
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="社恐友好">社恐友好</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="话多型">话多型</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="AA制">AA制</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="我请客">我请客</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="拍照搭子">拍照搭子</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="吃货本货">吃货本货</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="养生党">养生党</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="无辣不欢">无辣不欢</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="甜食爱好者">甜食爱好者</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="深夜食堂">深夜食堂</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="工作日午餐">工作日午餐</span>
+        <span class="tag-option" onclick="this.classList.toggle('selected')" data-v="周末探店">周末探店</span>
+      </div>
+    </div>
+    <button class="btn" onclick="doRegister()">注册</button>
+    <p class="link" onclick="showLogin()">已有账号？去登录</p>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="mainApp" class="app">
+  <div class="header">
+    <span id="headerBack" class="back" style="display:none" onclick="goBack()">‹</span>
+    <span id="headerTitle">约饭广场</span>
+    <span id="headerAction"></span>
+  </div>
+  <div class="content" id="content"></div>
+  <button class="fab" id="fab" onclick="currentTab==='feed'?showCreateFeed():showCreatePost()">+</button>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('home')"><span class="icon">🍜</span>约饭<span id="badgeHome" class="badge" style="display:none"></span></div>
+    <div class="tab" onclick="switchTab('feed')"><span class="icon">📸</span>动态</div>
+    <div class="tab" onclick="switchTab('messages')"><span class="icon">💬</span>消息</div>
+    <div class="tab" onclick="switchTab('recommend')"><span class="icon">💡</span>发现</div>
+    <div class="tab" onclick="switchTab('profile')"><span class="icon">👤</span>我的<span id="badgeProfile" class="badge" style="display:none"></span></div>
+  </div>
+</div>
+
+<script>
+const LOCAL_IP = location.hostname==='localhost'||location.hostname==='127.0.0.1' ? 'localhost' : location.hostname;
+const BASE = `http://${LOCAL_IP}:8888/api/v1`;
+let token = localStorage.getItem('ff_token')||'';
+let currentUser = null;
+let currentTab = 'home';
+let navStack = [];
+let calYear, calMonth;
+
+// ====== XSS防护 ======
+function esc(s) { if(!s) return ''; const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+// ====== 状态翻译 ======
+const statusMap = {open:'招募中',full:'已满员',closed:'已结束',expired:'已过期'};
+function statusText(s) { return statusMap[s]||s; }
+
+// ====== API ======
+async function api(method, path, body) {
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if(token) opts.headers['Authorization']='Bearer '+token;
+  if(body) opts.body=JSON.stringify(body);
+  const res = await fetch(BASE+path, opts);
+  const data = await res.json();
+  if(data.code===401) { logout(); throw new Error('请重新登录'); }
+  if(data.code!==0) throw new Error(data.message);
+  return data.data;
+}
+function toast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.className='toast show'; setTimeout(()=>t.className='toast',2000); }
+function fmtTime(t) { const d=new Date(t); return `${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`; }
+function fmtDate(t) { return new Date(t).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}); }
+
+// ====== Auth ======
+function showRegister() { document.getElementById('loginForm').style.display='none'; document.getElementById('registerForm').style.display='block'; }
+function showLogin() { document.getElementById('registerForm').style.display='none'; document.getElementById('loginForm').style.display='block'; }
+async function doLogin() {
+  const u=document.getElementById('loginUser').value,p=document.getElementById('loginPass').value;
+  if(!u||!p) return toast('请输入用户名和密码');
+  try { const d=await api('POST','/auth/login',{username:u,password:p}); token=d.token; currentUser=d.user; localStorage.setItem('ff_token',token); enterApp(); } catch(e){ toast(e.message); }
+}
+async function doRegister() {
+  const u=document.getElementById('regUser').value,n=document.getElementById('regNick').value,p=document.getElementById('regPass').value;
+  if(!u||!p) return toast('请填写用户名和密码');
+  if(p.length<6) return toast('密码至少6位');
+  const avatar=document.querySelector('#avatarPicker .selected')?.dataset.v||'🍕';
+  const gender=document.querySelector('#genderPicker .selected')?.dataset.v||'';
+  const ageGroup=document.querySelector('#agePicker .selected')?.dataset.v||'';
+  const tags=[...document.querySelectorAll('#tagsPicker .selected')].map(e=>e.dataset.v);
+  try { await api('POST','/auth/register',{username:u,password:p,nickname:n||u,avatar,gender,age_group:ageGroup,tags}); toast('注册成功！'); document.getElementById('loginUser').value=u; document.getElementById('loginPass').value=p; showLogin(); await doLogin(); } catch(e){ toast(e.message); }
+}
+function pickAvatar(el){document.querySelectorAll('#avatarPicker .tag-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+function pickGender(el){document.querySelectorAll('#genderPicker .tag-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+function pickAge(el){document.querySelectorAll('#agePicker .tag-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+// 渲染用户头像（emoji 或首字母）
+function renderAvatar(user,size) {
+  size=size||36;
+  const av=user?.avatar||'';
+  const isEmoji=/[\u{1F300}-\u{1FAFF}]/u.test(av);
+  if(isEmoji) return `<div style="width:${size}px;height:${size}px;border-radius:${size/2}px;background:#FFF0E8;display:flex;align-items:center;justify-content:center;font-size:${size*0.55}px;flex-shrink:0">${av}</div>`;
+  return `<div style="width:${size}px;height:${size}px;border-radius:${size/2}px;background:var(--primary);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:${size*0.4}px;font-weight:bold;flex-shrink:0">${esc((user?.nickname||'?')[0])}</div>`;
+}
+function logout() { token=''; currentUser=null; localStorage.removeItem('ff_token'); document.getElementById('authPage').style.display='flex'; document.getElementById('mainApp').classList.remove('active'); }
+async function enterApp() {
+  document.getElementById('authPage').style.display='none'; document.getElementById('mainApp').classList.add('active');
+  try { currentUser=await api('GET','/users/me'); } catch(e){}
+  // 新用户偏好引导
+  try { await api('GET','/users/me/preferences'); } catch(e) {
+    toast('先设置口味偏好，获得更好的推荐！');
+    switchTab('profile');
+    setTimeout(()=>showPreferences(),500);
+    return;
+  }
+  switchTab('home');
+}
+
+// ====== Navigation ======
+function setHeader(title,showBack) {
+  document.getElementById('headerTitle').textContent=title;
+  document.getElementById('headerBack').style.display=showBack?'inline':'none';
+  document.getElementById('headerAction').innerHTML='';
+  document.getElementById('fab').style.display=(currentTab==='home'||currentTab==='feed')&&!showBack?'block':'none';
+}
+function goBack() { if(navStack.length){navStack.pop()();}else switchTab(currentTab); }
+function switchTab(tab) {
+  clearChatTimer();
+  currentTab=tab; navStack=[];
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['home','feed','messages','recommend','profile'][i]===tab));
+  document.getElementById('fab').style.display=(tab==='home'||tab==='feed')?'block':'none';
+  if(tab==='home'){setHeader('约饭广场',false);loadPosts();}
+  else if(tab==='feed'){setHeader('动态',false);loadFeed();}
+  else if(tab==='messages'){setHeader('消息',false);loadConversations();}
+  else if(tab==='recommend'){setHeader('发现',false);loadRecommend();}
+  else if(tab==='profile'){setHeader('我的',false);loadProfile();}
+  loadBadges();
+}
+
+// ====== Home: Posts ======
+let postFilter='', postStatus='';
+async function loadPosts() {
+  const el=document.getElementById('content');
+  const cuisines=['全部','川菜','粤菜','湘菜','日料','韩料','西餐','火锅','烧烤','小吃','海鲜','东南亚','素食'];
+  const statuses=[{l:'招募中',v:''},{l:'全部',v:'all'},{l:'已结束',v:'closed'}];
+  let filterHtml=`<div class="filter-bar">${statuses.map(s=>`<span class="filter-tag ${s.v===postStatus?'active':''}" onclick="postStatus='${s.v}';loadPosts()" style="font-weight:600">${s.l}</span>`).join('')}<span style="width:1px;background:#DDD;margin:4px 2px"></span>${cuisines.map(c=>`<span class="filter-tag ${(c==='全部'&&!postFilter)||(c===postFilter)?'active':''}" onclick="postFilter='${c==='全部'?'':c}';loadPosts()">${c}</span>`).join('')}</div>`;
+  try {
+    let qs=[];
+    if(postFilter) qs.push('cuisine_type='+encodeURIComponent(postFilter));
+    if(postStatus) qs.push('status='+postStatus);
+    const params=qs.length?'?'+qs.join('&'):'';
+    const d=await api('GET','/posts'+params);
+    const posts=d.posts||[];
+
+    // 今日约饭置顶
+    let todayHtml='';
+    try {
+      const joined=await api('GET','/posts/joined')||[];
+      const mine=await api('GET','/posts/mine')||[];
+      const all=[...(mine||[]),...(joined||[])];
+      const seen=new Set(); const unique=all.filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true;});
+      const today=new Date(); today.setHours(0,0,0,0);
+      const tomorrow=new Date(today); tomorrow.setDate(tomorrow.getDate()+1);
+      const todayPosts=unique.filter(p=>{const t=new Date(p.dining_time);return t>=today&&t<tomorrow&&(p.status==='open'||p.status==='full');});
+      if(todayPosts.length) {
+        todayHtml=`<div style="margin:12px;padding:16px;background:linear-gradient(135deg,#FF6B35,#FF9800);border-radius:16px;color:#FFF">
+          <div style="font-size:13px;opacity:0.9">📅 今日约饭</div>
+          ${todayPosts.map(p=>`<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="showPostDetail(${p.id})">
+            <div><div style="font-weight:bold">${esc(p.title)}</div><div style="font-size:13px;opacity:0.8">${fmtTime(p.dining_time)} · ${esc(p.location_name)||'待定'}</div></div>
+            <span style="font-size:20px">›</span>
+          </div>`).join('')}
+        </div>`;
+      }
+    } catch(e){}
+
+    if(!posts.length){el.innerHTML=filterHtml+todayHtml+'<div class="empty"><div class="emoji">🍽️</div>还没有约饭帖子<br><small>点击 + 发布第一个吧！</small></div>';return;}
+    el.innerHTML=filterHtml+todayHtml+posts.map(p=>{
+      const pct=Math.round(p.current_people/p.max_people*100);
+      const timeLeft=getTimeLeft(p.dining_time);
+      const statusColor=p.status==='open'?'var(--green)':p.status==='full'?'var(--primary)':'#999';
+      return `<div class="card" onclick="showPostDetail(${p.id})">
+        <div style="display:flex;align-items:center;margin-bottom:10px">
+          <div onclick="event.stopPropagation();showUserProfile(${p.author_id})" style="cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+            ${renderAvatar(p.author,32)}
+            <div style="min-width:0"><div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.author?.nickname||'')}</div>
+            ${p.author?.tags?.length?`<div style="font-size:11px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.author.tags.slice(0,2).map(t=>esc(t)).join(' · ')}</div>`:''}</div>
+          </div>
+          <span style="font-size:12px;color:${statusColor};font-weight:600;white-space:nowrap">${statusText(p.status)}</span>
+        </div>
+        <div class="card-title">${esc(p.title)}</div>
+        ${p.description?`<div class="card-desc">${esc(p.description)}</div>`:''}
+        <div style="display:flex;align-items:center;gap:8px;margin:8px 0">
+          <span class="cuisine-tag">${esc(p.cuisine_type)}</span>
+          ${timeLeft?`<span style="font-size:12px;color:${timeLeft.urgent?'var(--red)':'#999'}">${timeLeft.text}</span>`:''}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:4px">
+          <div style="flex:1;height:4px;background:#EEE;border-radius:2px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${pct>=100?'var(--primary)':'var(--green)'}; border-radius:2px"></div></div>
+          <span style="font-size:12px;color:#999;white-space:nowrap">👥 ${p.current_people}/${p.max_people}</span>
+        </div>
+        <div class="card-footer" style="margin-top:8px"><span>📍 ${esc(p.location_name)||'待定'}</span><span>🕐 ${fmtTime(p.dining_time)}</span></div>
+      </div>`}).join('');
+  } catch(e){el.innerHTML=filterHtml+'<div class="empty">加载失败</div>';}
+}
+
+function getTimeLeft(t) {
+  const diff=new Date(t).getTime()-Date.now();
+  if(diff<0) return {text:'已过期',urgent:true};
+  const h=Math.floor(diff/3600000), m=Math.floor((diff%3600000)/60000);
+  if(h>48) return {text:`${Math.floor(h/24)}天后`,urgent:false};
+  if(h>0) return {text:`${h}小时后`,urgent:h<3};
+  return {text:`${m}分钟后`,urgent:true};
+}
+
+// ====== Post Detail ======
+async function showPostDetail(id, backFn) {
+  navStack.push(backFn || (()=>loadPosts())); setHeader('帖子详情',true);
+  const el=document.getElementById('content');
+  el.innerHTML='<div class="empty" style="padding:40px">加载中...</div>';
+  try {
+    const d=await api('GET',`/posts/${id}`);
+    const p=d.post, parts=d.participants||[];
+    const isAuthor=currentUser?.id===p.author_id;
+    const joined=parts.some(x=>x.user_id===currentUser?.id);
+    const isPast=new Date(p.dining_time)<new Date();
+    const timeLeft=getTimeLeft(p.dining_time);
+    const pct=Math.round(p.current_people/p.max_people*100);
+
+    el.innerHTML=`
+      <div class="detail-header">
+        <!-- 作者信息卡 -->
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer" onclick="showUserProfile(${p.author_id})">
+          ${renderAvatar(p.author,44)}
+          <div style="flex:1">
+            <div style="font-weight:600;font-size:15px">${esc(p.author?.nickname||'')}</div>
+            <div style="font-size:12px;color:#999">${p.author?.gender==='female'?'👩':''}${p.author?.gender==='male'?'👨':''}${p.author?.age_group?' '+p.author.age_group:''} ${p.author?.tags?.length?'· '+p.author.tags.slice(0,2).join(' · '):''}</div>
+          </div>
+          <span style="font-size:12px;color:#CCC">${fmtTime(p.created_at)}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="cuisine-tag">${esc(p.cuisine_type)}</span>
+          <span style="color:${p.status==='open'?'var(--green)':'#999'};font-weight:600">${statusText(p.status)}</span>
+        </div>
+        <h2 style="font-size:20px;color:var(--text)">${esc(p.title)}</h2>
+        ${p.description?`<p style="color:#666;margin-top:6px;line-height:1.6">${esc(p.description)}</p>`:''}
+        ${isAuthor?`<div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn btn-sm btn-outline" onclick="showEditPost(${id})">编辑</button>
+          <button class="btn btn-sm btn-red" onclick="deletePost(${id})">删除</button>
+          ${p.status==='open'||p.status==='full'?`<button class="btn btn-sm btn-green" onclick="closePost(${id})">结束约饭</button>`:''}
+        </div>`:''}
+      </div>
+
+      <!-- 信息区：卡片样式 -->
+      <div style="display:flex;gap:8px;padding:12px;flex-wrap:wrap">
+        <div style="flex:1;min-width:120px;background:#FFF;border-radius:12px;padding:12px;text-align:center">
+          <div style="font-size:22px">📍</div>
+          <div style="font-size:13px;color:#999;margin-top:4px">地点</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${esc(p.location_name)||'待定'}</div>
+        </div>
+        <div style="flex:1;min-width:120px;background:#FFF;border-radius:12px;padding:12px;text-align:center">
+          <div style="font-size:22px">🕐</div>
+          <div style="font-size:13px;color:#999;margin-top:4px">${timeLeft?timeLeft.text:'时间'}</div>
+          <div style="font-size:14px;font-weight:600;color:${timeLeft?.urgent?'var(--red)':'var(--text)'};margin-top:2px">${fmtDate(p.dining_time)}</div>
+        </div>
+        <div style="flex:1;min-width:120px;background:#FFF;border-radius:12px;padding:12px;text-align:center">
+          <div style="font-size:22px">👥</div>
+          <div style="font-size:13px;color:#999;margin-top:4px">人数</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text);margin-top:2px">${p.current_people}/${p.max_people}</div>
+          <div style="height:4px;background:#EEE;border-radius:2px;margin-top:6px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${pct>=100?'var(--primary)':'var(--green)'}; border-radius:2px"></div></div>
+        </div>
+      </div>
+
+      <!-- 参与者 -->
+      <div style="padding:12px 20px;font-size:16px;font-weight:bold">参与者 (${parts.filter(x=>x.status==='accepted').length})</div>
+      ${parts.map(pt=>`<div class="participant">
+        <div onclick="showUserProfile(${pt.user_id})" style="cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+          ${renderAvatar(pt.user,32)}
+          <div style="min-width:0"><div style="font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pt.user?.nickname||'用户'+pt.user_id)}</div>
+          ${pt.user?.tags?.length?`<div style="font-size:11px;color:#999">${pt.user.tags.slice(0,2).join(' · ')}</div>`:''}</div>
+        </div>
+        <span class="status ${pt.status}">${pt.status==='accepted'?'✓ 已确认':pt.status==='pending'?'⏳ 待确认':'✗ 已拒绝'}</span>
+        ${isAuthor&&pt.status==='pending'?`<button class="btn btn-sm btn-green" onclick="event.stopPropagation();handleJoin(${id},${pt.user_id},true)">接受</button><button class="btn btn-sm btn-outline" onclick="event.stopPropagation();handleJoin(${id},${pt.user_id},false)">拒绝</button>`:''}
+        ${(p.status==='closed'||isPast)&&pt.user_id!==currentUser?.id&&joined?`<button class="btn btn-sm" onclick="event.stopPropagation();showReview(${id},${pt.user_id},'${esc(pt.user?.nickname||'')}')">评价</button>`:''}
+      </div>`).join('')}
+
+      <!-- 操作区 -->
+      ${!isAuthor&&!joined&&p.status==='open'?`<div class="action-bar"><button class="btn" onclick="joinPost(${id})">🙋 我要参加</button></div>`:''}
+      ${joined||isAuthor?`<div class="action-bar" style="display:flex;gap:8px">
+        <button class="btn btn-outline" style="flex:1" onclick="showChat(${id})">💬 群聊</button>
+        <button class="btn btn-outline" style="flex:1" onclick="showCheckIn(${id},'${esc(p.location_name)}','${esc(p.cuisine_type)}')">📍 打卡</button>
+      </div>`:''}`;
+  } catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+async function joinPost(id) { try{await api('POST',`/posts/${id}/join`);toast('报名成功！等待确认');showPostDetail(id);}catch(e){toast(e.message);} }
+async function handleJoin(pid,uid,accept) { try{await api('PUT',`/posts/${pid}/participants/${uid}`,{accept});toast(accept?'已接受':'已拒绝');showPostDetail(pid);}catch(e){toast(e.message);} }
+async function deletePost(id) { if(!confirm('确定删除这个帖子？'))return; try{await api('DELETE',`/posts/${id}`);toast('已删除');goBack();}catch(e){toast(e.message);} }
+async function closePost(id) { try{await api('PUT',`/posts/${id}`,{status:'closed'});toast('约饭已结束，可以开始评价了');showPostDetail(id);}catch(e){toast(e.message);} }
+
+// ====== Create Post ======
+function showCreatePost() {
+  navStack.push(()=>loadPosts()); setHeader('发布约饭',true);
+  const cuisines=['川菜','粤菜','湘菜','日料','韩料','西餐','火锅','烧烤','小吃','海鲜','东南亚','素食'];
+  const tomorrow=new Date(Date.now()+86400000); const defTime=tomorrow.toISOString().slice(0,16);
+  // 快捷模板
+  const templates=[
+    {title:'周末火锅走起🔥',cuisine:'火锅',desc:'海底捞或者呷哺呷哺都行，拼个锅底'},
+    {title:'工作日午餐搭子',cuisine:'小吃',desc:'公司附近随便吃点，主要是找人聊天'},
+    {title:'周末探店',cuisine:'日料',desc:'发现了一家新开的店，有人一起去吗'},
+  ];
+  document.getElementById('content').innerHTML=`
+    <div style="padding:12px 16px 0"><div style="font-size:13px;color:#999;margin-bottom:8px">快捷模板</div>
+    <div style="display:flex;gap:8px;overflow-x:auto;padding-bottom:8px">${templates.map((t,i)=>`<div style="flex-shrink:0;background:#FFF0E8;border-radius:10px;padding:10px 14px;cursor:pointer;min-width:140px" onclick="fillTemplate(${i})"><div style="font-size:14px;font-weight:600;color:var(--primary)">${t.title}</div><div style="font-size:12px;color:#999;margin-top:2px">${t.cuisine}</div></div>`).join('')}</div></div>
+    <div class="form-group"><label>标题 *</label><input class="input" id="postTitle" placeholder="一句话描述你的约饭"></div>
+    <div class="form-group"><label>描述</label><textarea class="input" id="postDesc" rows="3" placeholder="详细说说..." style="height:80px"></textarea></div>
+    <div class="form-group"><label>菜系 *</label><div class="tag-select" id="cuisineSelect">${cuisines.map(c=>`<span class="tag-option" onclick="document.querySelectorAll('#cuisineSelect .tag-option').forEach(e=>e.classList.remove('selected'));this.classList.add('selected')" data-v="${c}">${c}</span>`).join('')}</div></div>
+    <div class="form-group"><label>用餐时间 *</label><input class="input" id="postTime" type="datetime-local" value="${defTime}"></div>
+    <div class="form-group"><label>地点</label><input class="input" id="postLoc" placeholder="餐厅名或地址"></div>
+    <div class="form-group"><label>人数上限</label><input class="input" id="postMax" type="number" value="4" min="2" max="20"></div>
+    <div class="form-group"><button class="btn" id="postSubmitBtn" onclick="submitPost()">发布约饭</button></div>`;
+}
+
+async function submitPost() {
+  const title=document.getElementById('postTitle').value;
+  const sel=document.querySelector('#cuisineSelect .selected');
+  const timeVal=document.getElementById('postTime').value;
+  const btn=document.getElementById('postSubmitBtn');
+  if(!title||!sel) return toast('请填写标题并选择菜系');
+  if(!timeVal) return toast('请选择用餐时间');
+  if(btn.disabled)return; btn.disabled=true; btn.textContent='发布中...';
+  const diningTime=new Date(timeVal).toISOString();
+  try { await api('POST','/posts',{title,description:document.getElementById('postDesc').value,cuisine_type:sel.dataset.v,location_name:document.getElementById('postLoc').value,dining_time:diningTime,max_people:parseInt(document.getElementById('postMax').value)||4}); toast('发布成功！');goBack(); } catch(e){toast(e.message);btn.disabled=false;btn.textContent='发布约饭';}
+}
+function fillTemplate(idx) {
+  const templates=[
+    {title:'周末火锅走起🔥',cuisine:'火锅',desc:'海底捞或者呷哺呷哺都行，拼个锅底'},
+    {title:'工作日午餐搭子',cuisine:'小吃',desc:'公司附近随便吃点，主要是找人聊天'},
+    {title:'周末探店',cuisine:'日料',desc:'发现了一家新开的店，有人一起去吗'},
+  ];
+  const t=templates[idx]; if(!t)return;
+  document.getElementById('postTitle').value=t.title;
+  document.getElementById('postDesc').value=t.desc;
+  document.querySelectorAll('#cuisineSelect .tag-option').forEach(e=>{e.classList.toggle('selected',e.dataset.v===t.cuisine);});
+}
+
+// ====== Edit Post (新增#7) ======
+function showEditPost(id) {
+  navStack.push(()=>showPostDetail(id)); setHeader('编辑帖子',true);
+  const el=document.getElementById('content');
+  api('GET',`/posts/${id}`).then(d=>{
+    const p=d.post;
+    el.innerHTML=`
+      <div class="form-group"><label>标题</label><input class="input" id="editTitle" value="${esc(p.title)}"></div>
+      <div class="form-group"><label>描述</label><textarea class="input" id="editDesc" rows="3" style="height:80px">${esc(p.description)}</textarea></div>
+      <div class="form-group"><label>地点</label><input class="input" id="editLoc" value="${esc(p.location_name)}"></div>
+      <div class="form-group"><button class="btn" onclick="submitEditPost(${id})">保存修改</button></div>`;
+  });
+}
+async function submitEditPost(id) {
+  try { await api('PUT',`/posts/${id}`,{title:document.getElementById('editTitle').value,description:document.getElementById('editDesc').value,location_name:document.getElementById('editLoc').value}); toast('已更新');goBack(); }catch(e){toast(e.message);}
+}
+
+// ====== Review ======
+function showReview(postId,revieweeId,name) {
+  navStack.push(()=>showPostDetail(postId)); setHeader('评价饭搭子',true);
+  window._reviewScores={punctuality:5,personality:5,compatibility:5};
+  function starRow(key,label) {
+    return `<div style="display:flex;align-items:center;margin-bottom:16px"><span style="width:50px;font-size:15px;font-weight:600">${label}</span><div class="stars" id="stars_${key}">${[1,2,3,4,5].map(i=>`<span class="star active" onclick="setReviewStar('${key}',${i})">★</span>`).join('')}</div></div>`;
+  }
+  document.getElementById('content').innerHTML=`
+    <div style="padding:20px"><h2 style="font-size:20px;margin-bottom:20px">评价 ${esc(name)||'饭搭子'}</h2>
+    ${starRow('punctuality','准时')}${starRow('personality','有趣')}${starRow('compatibility','合拍')}
+    <div class="form-group" style="margin:0"><label>评价留言</label><textarea class="input" id="reviewComment" rows="3" placeholder="说说你的约饭体验..." style="height:80px"></textarea></div>
+    <button class="btn" style="margin-top:16px" id="reviewSubmitBtn" onclick="submitReview(${postId},${revieweeId})">提交评价</button></div>`;
+}
+function setReviewStar(key,val) {
+  window._reviewScores[key]=val;
+  document.querySelectorAll(`#stars_${key} .star`).forEach((s,j)=>s.classList.toggle('active',j<val));
+}
+async function submitReview(postId,revieweeId) {
+  const btn=document.getElementById('reviewSubmitBtn'); if(btn.disabled)return; btn.disabled=true; btn.textContent='提交中...';
+  const s=window._reviewScores;
+  try { await api('POST','/reviews',{post_id:postId,reviewee_id:revieweeId,punctuality:s.punctuality,personality:s.personality,compatibility:s.compatibility,comment:document.getElementById('reviewComment').value}); toast('评价成功！+10 EXP');goBack(); }catch(e){toast(e.message);btn.disabled=false;btn.textContent='提交评价';}
+}
+
+// ====== Chat ======
+let chatConvId=null, chatTimer=null;
+function clearChatTimer() { if(chatTimer){clearInterval(chatTimer);chatTimer=null;} chatConvId=null; }
+async function showChat(postId) {
+  clearChatTimer();
+  navStack.push(()=>{clearChatTimer();showPostDetail(postId);}); setHeader('群聊',true);
+  const el=document.getElementById('content');
+  try {
+    const parts=await api('GET',`/posts/${postId}`);
+    const memberIds=(parts.participants||[]).filter(p=>p.status==='accepted').map(p=>p.user_id);
+    const conv=await api('POST','/conversations/group',{post_id:postId,member_ids:memberIds});
+    chatConvId=conv.id;
+    el.innerHTML=`<div class="chat-container"><div class="chat-messages" id="chatMessages"><div class="empty" style="padding:40px">开始聊天吧！</div></div><div class="chat-input-row"><input id="chatInput" placeholder="说点什么..." onkeydown="if(event.key==='Enter')sendChatMsg()"><button id="chatSendBtn" onclick="sendChatMsg()">发送</button></div></div>`;
+    loadChatMessages();
+    chatTimer=setInterval(loadChatMessages,3000);
+  } catch(e){el.innerHTML='<div class="empty">聊天加载失败</div>';}
+}
+async function loadChatMessages() {
+  if(!chatConvId) return;
+  try {
+    const msgs=await api('GET',`/conversations/${chatConvId}/messages`);
+    const el=document.getElementById('chatMessages');
+    if(!el){clearChatTimer();return;}
+    const reversed=(msgs||[]).slice().reverse();
+    if(!reversed.length){el.innerHTML='<div class="empty" style="padding:40px">还没有消息，说点什么吧</div>';return;}
+    el.innerHTML=reversed.map(m=>{
+      const isMe=m.sender_id===currentUser?.id;
+      return `<div class="msg-row ${isMe?'me':''}">
+        ${!isMe?`<div class="msg-sender">${esc(m.sender?.nickname||'用户')}</div>`:''}
+        <div class="msg-bubble ${isMe?'mine':'other'}">${esc(m.content)}</div>
+        <div class="msg-time">${new Date(m.created_at).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</div>
+      </div>`;
+    }).join('');
+    el.scrollTop=el.scrollHeight;
+  }catch(e){}
+}
+async function sendChatMsg() {
+  const inp=document.getElementById('chatInput'),btn=document.getElementById('chatSendBtn');
+  if(!inp||!inp.value.trim()||btn.disabled)return;
+  btn.disabled=true;
+  try{await api('POST',`/conversations/${chatConvId}/messages`,{content:inp.value.trim()});inp.value='';loadChatMessages();}catch(e){toast(e.message);}
+  btn.disabled=false;
+}
+
+// ====== CheckIn ======
+function showCheckIn(postId,locName,cuisine) {
+  navStack.push(()=>showPostDetail(postId)); setHeader('美食打卡',true);
+  window._ciRating=5;
+  document.getElementById('content').innerHTML=`
+    <div style="padding:20px"><h2 style="font-size:20px;margin-bottom:16px">📍 打卡</h2>
+    <div class="form-group" style="margin:0 0 12px"><label>餐厅名称 *</label><input class="input" id="ciName" value="${esc(locName)}" placeholder="餐厅名称"></div>
+    <div class="form-group" style="margin:0 0 12px"><label>评分</label><div class="stars" id="ciStars">${[1,2,3,4,5].map(i=>`<span class="star active" onclick="window._ciRating=${i};document.querySelectorAll('#ciStars .star').forEach((s,j)=>s.classList.toggle('active',j<${i}))">★</span>`).join('')}</div></div>
+    <div class="form-group" style="margin:0 0 12px"><label>感受</label><textarea class="input" id="ciNote" rows="3" placeholder="说说感受..." style="height:80px"></textarea></div>
+    <button class="btn" id="ciSubmitBtn" onclick="submitCheckIn(${postId},'${esc(cuisine)}')">提交打卡 (+20 EXP)</button></div>`;
+}
+async function submitCheckIn(postId,cuisine) {
+  const name=document.getElementById('ciName').value, btn=document.getElementById('ciSubmitBtn');
+  if(!name)return toast('请输入餐厅名称');
+  if(btn.disabled)return; btn.disabled=true; btn.textContent='提交中...';
+  try{await api('POST','/checkins',{post_id:postId,restaurant_name:name,cuisine_type:cuisine,note:document.getElementById('ciNote').value,rating:window._ciRating});toast('打卡成功！+20 EXP');goBack();}catch(e){toast(e.message);btn.disabled=false;btn.textContent='提交打卡 (+20 EXP)';}
+}
+
+// ====== Nearby Restaurants (新增#1餐厅界面) ======
+async function showNearby() {
+  navStack.push(()=>loadRecommend()); setHeader('附近餐厅',true);
+  const el=document.getElementById('content');
+  try {
+    const data=await api('GET','/restaurants/nearby?lat=22.5435&lng=113.9528&radius=5');
+    const rests=data||[];
+    el.innerHTML=rests.length?rests.map(r=>`
+      <div class="card">
+        <div class="card-header"><span class="cuisine-tag">${esc(r.restaurant.cuisine_type)}</span><span style="color:#999;font-size:13px">${r.distance_km}km · ¥${r.restaurant.avg_price}/人</span></div>
+        <div class="card-title">${esc(r.restaurant.name)}</div>
+        <div style="font-size:13px;color:#999">${esc(r.restaurant.address)}</div>
+      </div>`).join(''):'<div class="empty"><div class="emoji">📍</div>附近暂无餐厅数据</div>';
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+// ====== Recommend (修复#2: 真实调API) ======
+let recList=[], recIdx=0;
+async function loadRecommend() {
+  const el=document.getElementById('content');
+  try {
+    recList=await api('GET','/recommend/daily?limit=10')||[];
+    recIdx=0; showRecCard(el);
+  }catch(e){el.innerHTML=`<div class="empty"><div class="emoji">💡</div>暂无推荐</div><div style="padding:20px"><button class="btn btn-outline" onclick="showNearby()">📍 附近餐厅</button></div>`;}
+}
+function showRecCard(el) {
+  if(!el) el=document.getElementById('content');
+  if(recIdx>=recList.length) {
+    el.innerHTML=`<div class="empty"><div class="emoji">🍽️</div>今日推荐已看完<br><small>明天再来发现新的饭搭子！</small><br><br><button class="btn" style="width:auto;padding:10px 24px" onclick="recIdx=0;loadRecommend()">刷新</button></div><div style="padding:0 20px"><button class="btn btn-outline" onclick="showNearby()">📍 附近餐厅</button></div>`;
+    return;
+  }
+  const r=recList[recIdx], pct=Math.round(r.score*100);
+  const tags=(r.preference?.cuisine_types||[]).map(c=>`<span class="cuisine-tag" style="margin:2px">${esc(c)}</span>`).join('');
+  el.innerHTML=`
+    <div class="rec-card">
+      <div class="rec-avatar">${esc((r.user.nickname||'?')[0])}</div>
+      <div class="rec-name">${esc(r.user.nickname)}</div>
+      <div class="rec-reason">${esc(r.reason)}</div>
+      ${r.level?`<div><span style="background:#FF9800;color:#FFF;padding:2px 8px;border-radius:8px;font-size:13px">Lv.${r.level.level}</span></div>`:''}
+      <div style="margin:12px 0">${tags}</div>
+      <div class="rec-score-bar"><div class="rec-score-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:#999">口味匹配度 ${pct}%</div>
+      <div class="rec-actions">
+        <button class="rec-btn rec-pass" onclick="handleRec('passed')">跳过</button>
+        <button class="rec-btn rec-like" onclick="handleRec('liked')">约饭</button>
+      </div>
+      <div style="font-size:13px;color:#CCC;margin-top:12px">${recIdx+1} / ${recList.length}</div>
+    </div>
+    <div style="padding:0 20px"><button class="btn btn-outline" onclick="showNearby()">📍 附近餐厅</button></div>`;
+}
+async function handleRec(status) {
+  const r=recList[recIdx];
+  if(!r) return;
+  try {
+    if(r.rec_id) await api('PUT',`/recommend/${r.rec_id}`,{status});
+    if(status==='liked') {
+      try { await api('POST','/conversations/private',{target_user_id:r.user.id}); toast('已发送约饭邀请，可以开始聊天了！'); } catch(e) { toast('约饭邀请已发送！'); }
+    }
+  } catch(e){}
+  recIdx++; showRecCard();
+}
+
+// ====== Calendar (修复#11: 支持翻页) ======
+async function loadCalendar() {
+  const el=document.getElementById('content');
+  let posts=[];
+  try{const m=await api('GET','/posts/mine');posts=m||[];}catch(e){}
+  try{const j=await api('GET','/posts/joined');posts=[...posts,...(j||[])];}catch(e){}
+  // 去重（作者同时也是参与者）
+  const seen=new Set(); posts=posts.filter(p=>{if(seen.has(p.id))return false;seen.add(p.id);return true;});
+  const y=calYear, m=calMonth;
+  const days=new Date(y,m+1,0).getDate(), first=new Date(y,m,1).getDay();
+  const postDays=new Set(); posts.forEach(p=>{const d=new Date(p.dining_time);if(d.getFullYear()===y&&d.getMonth()===m)postDays.add(d.getDate());});
+  const now=new Date(); const today=now.getFullYear()===y&&now.getMonth()===m?now.getDate():-1;
+  let cells='';
+  for(let i=0;i<first;i++) cells+='<div style="width:14.28%;text-align:center;padding:10px 0"></div>';
+  for(let d=1;d<=days;d++){
+    const isToday=d===today, has=postDays.has(d);
+    cells+=`<div style="width:14.28%;text-align:center;padding:10px 0;${isToday?'background:#FFF0E8;border-radius:20px':''}"><span style="${isToday?'color:var(--primary);font-weight:bold':''}">${d}</span>${has?'<div style="width:6px;height:6px;border-radius:3px;background:var(--primary);margin:2px auto"></div>':''}</div>`;
+  }
+  const monthPosts=posts.filter(p=>{const d=new Date(p.dining_time);return d.getFullYear()===y&&d.getMonth()===m;}).sort((a,b)=>new Date(a.dining_time).getTime()-new Date(b.dining_time).getTime());
+  el.innerHTML=`
+    <div style="padding:16px;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:24px;cursor:pointer;padding:0 12px" onclick="calMonth--;if(calMonth<0){calMonth=11;calYear--;}loadCalendar()">‹</span>
+      <span style="font-size:18px;font-weight:bold">${y}年${m+1}月</span>
+      <span style="font-size:24px;cursor:pointer;padding:0 12px" onclick="calMonth++;if(calMonth>11){calMonth=0;calYear++;}loadCalendar()">›</span>
+    </div>
+    <div style="display:flex;padding:0 8px">${['日','一','二','三','四','五','六'].map(d=>`<div style="flex:1;text-align:center;font-size:13px;color:#999;padding:8px 0">${d}</div>`).join('')}</div>
+    <div style="display:flex;flex-wrap:wrap;padding:0 8px">${cells}</div>
+    <div style="padding:16px;font-size:17px;font-weight:bold">本月约饭 (${monthPosts.length})</div>
+    ${monthPosts.length?monthPosts.map(p=>`<div class="card" onclick="showPostDetail(${p.id},loadCalendar)" style="display:flex;align-items:center"><span style="font-size:20px;font-weight:bold;color:var(--primary);width:44px;text-align:center">${new Date(p.dining_time).getDate()}日</span><div style="flex:1"><div style="font-weight:600">${esc(p.title)}</div><div style="font-size:13px;color:#999">${esc(p.cuisine_type)} · ${esc(p.location_name)||'待定'} · ${statusText(p.status)}</div></div></div>`).join(''):'<div class="empty">本月暂无约饭</div>'}`;
+}
+
+// ====== Profile (修复#5,#6,#8,#10) ======
+async function loadProfile() {
+  const el=document.getElementById('content');
+  let level=null,prefs=null;
+  try{level=await api('GET','/users/me/level');}catch(e){}
+  try{prefs=await api('GET','/users/me/preferences');}catch(e){}
+  const u=currentUser||{};
+  const lv=level?.level||{level:1,experience:0,total_dinings:0,total_check_ins:0,total_reviews:0,avg_punctuality:0,avg_personality:0,avg_compatibility:0};
+  const nextExp=(lv.level||1)*100;
+  const pct=nextExp>0?Math.round(lv.experience/nextExp*100):0;
+  const dims=prefs?[
+    {l:'菜系广度',s:Math.min((prefs.cuisine_types||[]).length,10)/10},
+    {l:'辣度',s:(prefs.spicy_level||0)/4},
+    {l:'预算',s:prefs.budget_max?Math.min(prefs.budget_max,500)/500:0.5},
+    {l:'饮食多样',s:(prefs.dietary_restrictions||[]).length>0&&prefs.dietary_restrictions[0]!=='无'?0.3:1},
+    {l:'社交积极',s:Math.min(lv.total_dinings+lv.total_check_ins,10)/10||0.3},
+  ]:[];
+  const radarScore=dims.length?Math.round(dims.reduce((a,d)=>a+d.s,0)/dims.length*100):0;
+  el.innerHTML=`
+    <div class="profile-header" onclick="showEditProfile()">
+      ${renderAvatar(u,72)}
+      <div class="profile-name" style="margin-top:12px">${esc(u.nickname||u.username||'')}</div>
+      ${u.gender||u.age_group?`<div style="opacity:0.9;margin-top:4px;font-size:13px">${u.gender==='female'?'👩 女':u.gender==='male'?'👨 男':''}${u.age_group?' · '+u.age_group:''}</div>`:''}
+      ${u.tags?.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${u.tags.map(t=>`<span style="background:rgba(255,255,255,0.25);padding:2px 8px;border-radius:10px;font-size:12px">${esc(t)}</span>`).join('')}</div>`:''}
+      <div style="opacity:0.7;margin-top:6px;font-size:13px">${esc(u.bio)||'点击编辑个人资料'}</div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:17px;font-weight:bold;margin-bottom:12px">饭搭子等级</div>
+      <div class="level-circle">Lv.${lv.level}</div>
+      <div class="level-name">${esc(level?.level_name||'饭圈新人')}</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div style="font-size:12px;color:#999">${lv.experience}/${nextExp} EXP</div>
+      <div class="stats-row"><div class="stat"><div class="stat-num">${lv.total_dinings}</div><div class="stat-label">约饭</div></div><div class="stat"><div class="stat-num">${lv.total_check_ins}</div><div class="stat-label">打卡</div></div><div class="stat"><div class="stat-num">${lv.total_reviews}</div><div class="stat-label">评价</div></div></div>
+      ${lv.avg_punctuality>0?`<div style="display:flex;justify-content:center;gap:12px;margin-top:12px;font-size:13px;color:#666"><span style="background:#F5F5F5;padding:4px 10px;border-radius:10px">准时 ${lv.avg_punctuality.toFixed(1)}★</span><span style="background:#F5F5F5;padding:4px 10px;border-radius:10px">有趣 ${lv.avg_personality.toFixed(1)}★</span><span style="background:#F5F5F5;padding:4px 10px;border-radius:10px">合拍 ${lv.avg_compatibility.toFixed(1)}★</span></div>`:''}
+    </div>
+    ${dims.length?`<div class="card"><div style="font-size:17px;font-weight:bold;margin-bottom:8px">口味雷达图</div><div class="radar-container">${renderRadar(dims,radarScore)}</div></div>`:''}
+    <div class="card" style="padding:0">
+      <div class="menu-item" onclick="showPreferences()"><span class="menu-icon">🍽️</span><span class="menu-text">口味偏好设置</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" onclick="showBuddies()"><span class="menu-icon">🤝</span><span class="menu-text">我的饭友</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" onclick="showPendingReviews()"><span class="menu-icon">⭐</span><span class="menu-text">待评价</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" onclick="showMyPosts()"><span class="menu-icon">📝</span><span class="menu-text">我发布的</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" onclick="showJoinedPosts()"><span class="menu-icon">🙋</span><span class="menu-text">我参加的</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" onclick="showMyCheckIns()"><span class="menu-icon">📍</span><span class="menu-text">我的打卡</span><span class="menu-arrow">›</span></div>
+      <div class="menu-item" onclick="calYear=new Date().getFullYear();calMonth=new Date().getMonth();navStack.push(()=>loadProfile());setHeader('约饭日历',true);loadCalendar()"><span class="menu-icon">📅</span><span class="menu-text">约饭日历</span><span class="menu-arrow">›</span></div>
+    </div>
+    <div style="padding:16px"><button class="btn btn-outline" onclick="logout()">退出登录</button></div>`;
+}
+
+function renderRadar(dims,score) {
+  const cx=110,cy=110,r=75; let html='';
+  [0.2,0.4,0.6,0.8,1].forEach(s=>{const sz=r*2*s;html+=`<div class="radar-ring" style="width:${sz}px;height:${sz}px;left:${cx-r*s}px;top:${cy-r*s}px"></div>`;});
+  dims.forEach((d,i)=>{const a=Math.PI*2*i/dims.length-Math.PI/2;const lx=cx+(r+28)*Math.cos(a)-30,ly=cy+(r+28)*Math.sin(a)-8;const dx=cx+r*d.s*Math.cos(a)-6,dy=cy+r*d.s*Math.sin(a)-6;html+=`<div class="radar-label" style="left:${lx}px;top:${ly}px">${d.l}</div><div class="radar-dot" style="left:${dx}px;top:${dy}px"></div>`;});
+  html+=`<div class="radar-center" style="left:${cx-20}px;top:${cy-15}px"><div class="radar-score">${score}</div><div class="radar-text">综合</div></div>`;
+  return html;
+}
+
+// ====== Edit Profile (新增#8) ======
+function showEditProfile() {
+  navStack.push(()=>loadProfile()); setHeader('编辑资料',true);
+  const u=currentUser||{};
+  const avatars=['🍕','🍜','🍣','🍔','🌮','🍰','🥗','🍗','🧁','🍩','🥘','🍱'];
+  const genders=[{l:'👩 女',v:'female'},{l:'👨 男',v:'male'},{l:'🤫 保密',v:'other'}];
+  const ages=['00后','95后','90后','85后','80后'];
+  const allTags=['社恐友好','话多型','AA制','我请客','拍照搭子','吃货本货','养生党','无辣不欢','甜食爱好者','深夜食堂','工作日午餐','周末探店'];
+  const userTags=u.tags||[];
+  document.getElementById('content').innerHTML=`
+    <div class="form-group"><label>头像</label><div style="display:flex;flex-wrap:wrap;gap:8px" id="editAvatarPicker">${avatars.map(a=>`<span class="tag-option ${u.avatar===a?'selected':''}" onclick="pickEditAvatar(this)" data-v="${a}" style="font-size:24px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:50%;padding:0">${a}</span>`).join('')}</div></div>
+    <div class="form-group"><label>昵称</label><input class="input" id="editNick" value="${esc(u.nickname||'')}" placeholder="你的昵称"></div>
+    <div class="form-group"><label>性别</label><div style="display:flex;gap:8px" id="editGenderPicker">${genders.map(g=>`<span class="tag-option ${u.gender===g.v?'selected':''}" onclick="pickEditGender(this)" data-v="${g.v}">${g.l}</span>`).join('')}</div></div>
+    <div class="form-group"><label>年龄段</label><div style="display:flex;gap:8px;flex-wrap:wrap" id="editAgePicker">${ages.map(a=>`<span class="tag-option ${u.age_group===a?'selected':''}" onclick="pickEditAge(this)" data-v="${a}">${a}</span>`).join('')}</div></div>
+    <div class="form-group"><label>个人标签（多选）</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="editTagsPicker">${allTags.map(t=>`<span class="tag-option ${userTags.includes(t)?'selected':''}" onclick="this.classList.toggle('selected')" data-v="${t}">${t}</span>`).join('')}</div></div>
+    <div class="form-group"><label>简介</label><textarea class="input" id="editBio" rows="3" placeholder="介绍一下自己..." style="height:80px">${esc(u.bio||'')}</textarea></div>
+    <div class="form-group"><button class="btn" onclick="submitEditProfile()">保存</button></div>`;
+}
+function pickEditAvatar(el){document.querySelectorAll('#editAvatarPicker .tag-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+function pickEditGender(el){document.querySelectorAll('#editGenderPicker .tag-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+function pickEditAge(el){document.querySelectorAll('#editAgePicker .tag-option').forEach(e=>e.classList.remove('selected'));el.classList.add('selected');}
+async function submitEditProfile() {
+  const avatar=document.querySelector('#editAvatarPicker .selected')?.dataset.v||'';
+  const gender=document.querySelector('#editGenderPicker .selected')?.dataset.v||'';
+  const ageGroup=document.querySelector('#editAgePicker .selected')?.dataset.v||'';
+  const tags=[...document.querySelectorAll('#editTagsPicker .selected')].map(e=>e.dataset.v);
+  try{const u=await api('PUT','/users/me',{nickname:document.getElementById('editNick').value,avatar,gender,age_group:ageGroup,tags,bio:document.getElementById('editBio').value});currentUser=u;toast('已更新');goBack();}catch(e){toast(e.message);}
+}
+
+// ====== Preferences (修复#6: 回显已有数据) ======
+async function showPreferences() {
+  navStack.push(()=>loadProfile()); setHeader('口味偏好',true);
+  const cuisines=['川菜','粤菜','湘菜','鲁菜','日料','韩料','西餐','东南亚','火锅','烧烤','小吃','素食','海鲜','自助'];
+  const spicys=[{l:'不吃辣',v:0},{l:'微辣',v:1},{l:'中辣',v:2},{l:'重辣',v:3},{l:'变态辣',v:4}];
+  const dietarys=['无','素食','清真','无麸质','低碳水'];
+  let existingPrefs=null;
+  try{existingPrefs=await api('GET','/users/me/preferences');}catch(e){}
+  const savedCuisines=existingPrefs?.cuisine_types||[];
+  const savedSpicy=existingPrefs?.spicy_level||0;
+  const savedDietary=existingPrefs?.dietary_restrictions||[];
+  document.getElementById('content').innerHTML=`
+    <div class="form-group"><label>喜欢的菜系（多选）</label><div class="tag-select" id="prefCuisines">${cuisines.map(c=>`<span class="tag-option ${savedCuisines.includes(c)?'selected':''}" onclick="this.classList.toggle('selected')" data-v="${c}">${c}</span>`).join('')}</div></div>
+    <div class="form-group"><label>辣度偏好</label><div class="tag-select" id="prefSpicy">${spicys.map(s=>`<span class="tag-option ${s.v===savedSpicy?'selected':''}" onclick="document.querySelectorAll('#prefSpicy .tag-option').forEach(e=>e.classList.remove('selected'));this.classList.add('selected')" data-v="${s.v}">${s.l}</span>`).join('')}</div></div>
+    <div class="form-group"><label>饮食限制（多选）</label><div class="tag-select" id="prefDietary">${dietarys.map(d=>`<span class="tag-option ${savedDietary.includes(d)?'selected':''}" onclick="this.classList.toggle('selected')" data-v="${d}">${d}</span>`).join('')}</div></div>
+    <div class="form-group"><button class="btn" onclick="savePreferences()">保存偏好</button></div>`;
+}
+async function savePreferences() {
+  const cs=[...document.querySelectorAll('#prefCuisines .selected')].map(e=>e.dataset.v);
+  const sp=document.querySelector('#prefSpicy .selected');
+  const ds=[...document.querySelectorAll('#prefDietary .selected')].map(e=>e.dataset.v);
+  if(!cs.length)return toast('请至少选择一种菜系');
+  try{await api('PUT','/users/me/preferences',{cuisine_types:cs,spicy_level:parseInt(sp?.dataset.v||'0'),dietary_restrictions:ds.length?ds:['无'],budget_min:0,budget_max:0});toast('偏好已保存！');goBack();}catch(e){toast(e.message);}
+}
+
+// ====== My Posts / Joined Posts (修复#5) ======
+async function showMyPosts() {
+  navStack.push(()=>loadProfile()); setHeader('我发布的',true);
+  const el=document.getElementById('content');
+  try{const posts=await api('GET','/posts/mine')||[];el.innerHTML=posts.length?posts.map(p=>postCard(p,'showMyPosts')).join(''):'<div class="empty">还没有发布过约饭</div>';}catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+async function showJoinedPosts() {
+  navStack.push(()=>loadProfile()); setHeader('我参加的',true);
+  const el=document.getElementById('content');
+  try{const posts=await api('GET','/posts/joined')||[];el.innerHTML=posts.length?posts.map(p=>postCard(p,'showJoinedPosts')).join(''):'<div class="empty">还没有参加过约饭</div>';}catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+function postCard(p,backFnName) {
+  return `<div class="card" onclick="showPostDetail(${p.id},${backFnName||'null'})"><div class="card-header"><span class="cuisine-tag">${esc(p.cuisine_type)}</span><span style="color:#999;font-size:13px">${statusText(p.status)}</span></div><div class="card-title">${esc(p.title)}</div><div class="card-footer"><span>📍 ${esc(p.location_name)||'待定'}</span><span>🕐 ${fmtTime(p.dining_time)}</span></div></div>`;
+}
+
+// ====== My CheckIns (新增) ======
+async function showMyCheckIns() {
+  navStack.push(()=>loadProfile()); setHeader('我的打卡',true);
+  const el=document.getElementById('content');
+  try{
+    const cis=await api('GET','/users/me/checkins')||[];
+    el.innerHTML=cis.length?`<div style="padding:12px;font-size:15px;color:#666;text-align:center">已打卡 ${cis.length} 家</div>`+cis.map(c=>`<div class="card"><div class="card-header"><span class="card-title">${esc(c.restaurant_name)}</span><span style="color:#FFB800">${'★'.repeat(c.rating)}</span></div>${c.note?`<div class="card-desc">${esc(c.note)}</div>`:''}
+    <div style="font-size:12px;color:#CCC">${new Date(c.created_at).toLocaleDateString('zh-CN')}</div></div>`).join(''):'<div class="empty"><div class="emoji">📍</div>还没有打卡记录</div>';
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+// ====== Badges (未读数) ======
+async function loadBadges() {
+  try {
+    const d=await api('GET','/badges');
+    const homeB=document.getElementById('badgeHome');
+    const profB=document.getElementById('badgeProfile');
+    if(d.pending_joins>0){homeB.textContent=d.pending_joins;homeB.style.display='inline-block';}else{homeB.style.display='none';}
+    if(d.pending_reviews>0){profB.textContent=d.pending_reviews;profB.style.display='inline-block';}else{profB.style.display='none';}
+  }catch(e){}
+}
+
+// ====== User Profile Page (新增) ======
+async function showUserProfile(uid) {
+  if(uid===currentUser?.id){switchTab('profile');return;}
+  navStack.push(()=>{if(currentTab==='home')loadPosts();else if(currentTab==='recommend')loadRecommend();else loadProfile();}); 
+  setHeader('用户资料',true);
+  const el=document.getElementById('content');
+  el.innerHTML='<div class="empty">加载中...</div>';
+  try {
+    const [user,levelData,reviews,checkIns] = await Promise.all([
+      api('GET',`/users/${uid}`),
+      api('GET',`/users/${uid}/level`).catch(()=>null),
+      api('GET',`/users/${uid}/reviews`).catch(()=>[]),
+      api('GET',`/users/${uid}/checkins`).catch(()=>[]),
+    ]);
+    const lv=levelData?.level||{level:1,experience:0,total_dinings:0,total_check_ins:0,total_reviews:0,avg_punctuality:0,avg_personality:0,avg_compatibility:0};
+    const revs=reviews||[];
+    const cis=checkIns||[];
+
+    el.innerHTML=`
+      <div class="profile-header">
+        ${renderAvatar(user,72)}
+        <div class="profile-name" style="margin-top:12px">${esc(user.nickname)}</div>
+        ${user.gender||user.age_group?`<div style="opacity:0.9;margin-top:4px;font-size:13px">${user.gender==='female'?'👩 女':user.gender==='male'?'👨 男':''}${user.age_group?' · '+user.age_group:''}</div>`:''}
+        ${user.tags?.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px">${user.tags.map(t=>`<span style="background:rgba(255,255,255,0.25);padding:2px 8px;border-radius:10px;font-size:12px">${esc(t)}</span>`).join('')}</div>`:''}
+        <div style="opacity:0.7;margin-top:6px;font-size:13px">${esc(user.bio)||'这个人很懒，什么都没写'}</div>
+      </div>
+      <div class="card" style="text-align:center">
+        <div class="level-circle">Lv.${lv.level}</div>
+        <div class="level-name">${esc(levelData?.level_name||'饭圈新人')}</div>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-num">${lv.total_dinings}</div><div class="stat-label">约饭</div></div>
+          <div class="stat"><div class="stat-num">${lv.total_check_ins}</div><div class="stat-label">打卡</div></div>
+          <div class="stat"><div class="stat-num">${lv.total_reviews}</div><div class="stat-label">评价</div></div>
+        </div>
+        ${lv.avg_punctuality>0?`<div style="display:flex;justify-content:center;gap:12px;margin-top:12px;font-size:13px;color:#666">
+          <span style="background:#F5F5F5;padding:4px 10px;border-radius:10px">准时 ${lv.avg_punctuality.toFixed(1)}★</span>
+          <span style="background:#F5F5F5;padding:4px 10px;border-radius:10px">有趣 ${lv.avg_personality.toFixed(1)}★</span>
+          <span style="background:#F5F5F5;padding:4px 10px;border-radius:10px">合拍 ${lv.avg_compatibility.toFixed(1)}★</span>
+        </div>`:''}
+      </div>
+      <div style="padding:16px 20px;display:flex;gap:8px">
+        <button class="btn" style="flex:1" onclick="startPrivateChat(${uid})">💬 私信</button>
+        <button class="btn btn-outline" style="flex:1" id="buddyBtn${uid}" onclick="toggleBuddy(${uid})">加载中...</button>
+      </div>
+      ${revs.length?`<div class="card"><div style="font-size:16px;font-weight:bold;margin-bottom:12px">收到的评价 (${revs.length})</div>
+        ${revs.slice(0,5).map(r=>`<div style="padding:8px 0;border-bottom:1px solid #EEE">
+          <div style="font-size:13px;color:#999">${esc(r.reviewer?.nickname||'匿名')} · ${'★'.repeat(Math.round((r.punctuality+r.personality+r.compatibility)/3))}</div>
+          ${r.comment?`<div style="font-size:14px;color:#333;margin-top:4px">${esc(r.comment)}</div>`:''}
+        </div>`).join('')}
+      </div>`:''}
+      ${cis.length?`<div class="card"><div style="font-size:16px;font-weight:bold;margin-bottom:12px">打卡记录 (${cis.length})</div>
+        ${cis.slice(0,5).map(c=>`<div style="padding:8px 0;border-bottom:1px solid #EEE;display:flex;justify-content:space-between">
+          <span style="font-size:14px">${esc(c.restaurant_name)}</span>
+          <span style="color:#FFB800;font-size:13px">${'★'.repeat(c.rating)}</span>
+        </div>`).join('')}
+      </div>`:''}`;
+  } catch(e){el.innerHTML='<div class="empty">用户不存在</div>';}
+  // 加载饭友状态
+  try{const bs=await api('GET',`/buddies/${uid}/status`);const btn=document.getElementById('buddyBtn'+uid);if(btn)btn.textContent=bs.is_buddy?'✅ 已是饭友':'🤝 加为饭友';}catch(e){}
+}
+
+async function toggleBuddy(uid) {
+  try{const d=await api('POST',`/buddies/${uid}`);const btn=document.getElementById('buddyBtn'+uid);if(btn)btn.textContent=d.is_buddy?'✅ 已是饭友':'🤝 加为饭友';toast(d.is_buddy?'已成为饭友！':'已取消饭友');}catch(e){toast(e.message);}
+}
+
+async function startPrivateChat(uid) {
+  try {
+    const conv=await api('POST','/conversations/private',{target_user_id:uid});
+    showConvChat(conv.id,'私聊');
+  }catch(e){toast(e.message);}
+}
+
+// ====== Messages (会话列表) ======
+async function loadConversations() {
+  const el=document.getElementById('content');
+  try {
+    const convs=await api('GET','/conversations')||[];
+    if(!convs.length){el.innerHTML='<div class="empty"><div class="emoji">💬</div>还没有聊天<br><small>参加约饭后即可群聊</small></div>';return;}
+    el.innerHTML=convs.map(c=>{
+      const lm=c.last_message;
+      const preview=lm?esc(lm.sender?.nickname||'')+'：'+esc(lm.content?.slice(0,30)):'暂无消息';
+      const time=lm?fmtTime(lm.created_at):fmtTime(c.created_at);
+      return `<div class="conv-item" onclick="showConvChat(${c.id},'${c.type==='group'?'约饭群聊 #'+c.post_id:'私聊'}')">
+        <div class="conv-avatar">${c.type==='group'?'👥':'💬'}</div>
+        <div class="conv-info">
+          <div class="conv-name">${c.type==='group'?'约饭群聊 #'+c.post_id:'私聊'}</div>
+          <div class="conv-preview">${preview}</div>
+        </div>
+        <div class="conv-time">${time}</div>
+      </div>`;
+    }).join('');
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+async function showConvChat(convId,title) {
+  clearChatTimer();
+  navStack.push(()=>{clearChatTimer();loadConversations();}); setHeader(title,true);
+  chatConvId=convId;
+  const el=document.getElementById('content');
+  el.innerHTML=`<div class="chat-container"><div class="chat-messages" id="chatMessages"><div class="empty" style="padding:40px">加载中...</div></div><div class="chat-input-row"><input id="chatInput" placeholder="说点什么..." onkeydown="if(event.key==='Enter')sendChatMsg()"><button id="chatSendBtn" onclick="sendChatMsg()">发送</button></div></div>`;
+  loadChatMessages();
+  chatTimer=setInterval(loadChatMessages,3000);
+}
+
+// ====== Pending Reviews (待评价) ======
+async function showPendingReviews() {
+  navStack.push(()=>loadProfile()); setHeader('待评价',true);
+  const el=document.getElementById('content');
+  try {
+    const pending=await api('GET','/posts/pending-reviews')||[];
+    if(!pending.length){el.innerHTML='<div class="empty"><div class="emoji">✅</div>没有待评价的约饭</div>';return;}
+    el.innerHTML=pending.map(pr=>`
+      <div class="card">
+        <div class="card-title">${esc(pr.post.title)}</div>
+        <div style="font-size:13px;color:#999;margin-bottom:8px">${esc(pr.post.cuisine_type)} · ${fmtDate(pr.post.dining_time)}</div>
+        <div style="font-size:14px;color:#666;margin-bottom:8px">还有 ${pr.participant_ids.length} 人待评价</div>
+        <button class="btn btn-sm" onclick="showPostDetail(${pr.post.id},showPendingReviews)">去评价</button>
+      </div>`).join('');
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+// ====== Feed (动态) ======
+async function loadFeed() {
+  const el=document.getElementById('content');
+  try {
+    const feeds=await api('GET','/feeds')||[];
+    if(!feeds.length){el.innerHTML='<div class="empty"><div class="emoji">📸</div>还没有动态<br><small>点击 + 分享你的美食体验</small></div>';return;}
+    el.innerHTML=feeds.map(f=>renderFeedCard(f)).join('');
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+function renderFeedCard(f) {
+  const imgs=(f.images||[]).map(url=>`<img src="${esc(url)}" style="width:100%;max-height:300px;object-fit:cover;border-radius:8px;margin-top:8px" onerror="this.style.display='none'">`).join('');
+  const placeholder=f.images?.length?'':(f.location?`<div style="margin-top:8px;padding:16px;background:#FFF8F0;border-radius:8px;text-align:center;font-size:24px">🍽️</div>`:'');
+  return `<div class="card" style="cursor:default">
+    <div style="display:flex;align-items:center;margin-bottom:8px">
+      <div style="width:36px;height:36px;border-radius:18px;background:var(--primary);color:#FFF;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:10px;cursor:pointer" onclick="showUserProfile(${f.user_id})">${esc((f.user?.nickname||'?')[0])}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:14px;cursor:pointer" onclick="showUserProfile(${f.user_id})">${esc(f.user?.nickname||'')}</div>
+      ${f.buddy_count?`<span style="font-size:11px;color:#999">${f.buddy_count} 饭友</span>`:''}</div>
+      <span style="font-size:12px;color:#CCC">${fmtTime(f.created_at)}</span>
+    </div>
+    <div style="font-size:15px;line-height:1.6;color:var(--text)">${esc(f.content)}</div>
+    ${imgs}${placeholder}
+    ${f.location?`<div style="font-size:13px;color:#999;margin-top:6px">📍 ${esc(f.location)}</div>`:''}
+    <div style="display:flex;gap:24px;margin-top:12px;padding-top:10px;border-top:1px solid #F0F0F0">
+      <span style="font-size:14px;cursor:pointer;color:${f.liked?'var(--red)':'#999'}" onclick="toggleFeedLike(${f.id})">${f.liked?'❤️':'🤍'} ${f.likes||0}</span>
+      <span style="font-size:14px;cursor:pointer;color:#999" onclick="showFeedComments(${f.id})">💬 ${f.comments||0}</span>
+    </div>
+  </div>`;
+}
+
+async function toggleFeedLike(feedId) {
+  try{await api('POST',`/feeds/${feedId}/like`);loadFeed();}catch(e){toast(e.message);}
+}
+
+function showCreateFeed() {
+  navStack.push(()=>loadFeed()); setHeader('发布动态',true);
+  document.getElementById('content').innerHTML=`
+    <div class="form-group"><label>说点什么 *</label><textarea class="input" id="feedContent" rows="4" placeholder="分享你的美食体验..." style="height:120px"></textarea></div>
+    <div class="form-group"><label>图片链接（每行一个）</label><textarea class="input" id="feedImages" rows="2" placeholder="粘贴图片 URL，每行一个" style="height:60px"></textarea></div>
+    <div class="form-group"><label>位置</label><input class="input" id="feedLocation" placeholder="你在哪里吃的？"></div>
+    <div class="form-group"><button class="btn" id="feedSubmitBtn" onclick="submitFeed()">发布动态</button></div>`;
+}
+
+async function submitFeed() {
+  const content=document.getElementById('feedContent').value;
+  const btn=document.getElementById('feedSubmitBtn');
+  if(!content)return toast('请输入内容');
+  if(btn.disabled)return; btn.disabled=true; btn.textContent='发布中...';
+  const imagesText=document.getElementById('feedImages').value;
+  const images=imagesText?imagesText.split('\n').map(s=>s.trim()).filter(Boolean):[];
+  try{await api('POST','/feeds',{content,images,location:document.getElementById('feedLocation').value});toast('发布成功！');goBack();}catch(e){toast(e.message);btn.disabled=false;btn.textContent='发布动态';}
+}
+
+async function showFeedComments(feedId) {
+  navStack.push(()=>loadFeed()); setHeader('评论',true);
+  const el=document.getElementById('content');
+  try {
+    const comments=await api('GET',`/feeds/${feedId}/comments`)||[];
+    el.innerHTML=`
+      ${comments.length?comments.map(c=>`<div style="padding:12px 16px;border-bottom:1px solid #EEE;display:flex;gap:10px">
+        <div style="width:32px;height:32px;border-radius:16px;background:var(--primary);color:#FFF;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:bold;flex-shrink:0">${esc((c.user?.nickname||'?')[0])}</div>
+        <div><div style="font-size:13px;font-weight:600;color:var(--text)">${esc(c.user?.nickname||'')}<span style="font-weight:normal;color:#CCC;margin-left:8px;font-size:11px">${fmtTime(c.created_at)}</span></div>
+        <div style="font-size:14px;color:#333;margin-top:2px">${esc(c.content)}</div></div>
+      </div>`).join(''):'<div class="empty" style="padding:30px">还没有评论</div>'}
+      <div class="chat-input-row"><input id="commentInput" placeholder="写评论..."><button onclick="submitFeedComment(${feedId})">发送</button></div>`;
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+async function submitFeedComment(feedId) {
+  const inp=document.getElementById('commentInput');
+  if(!inp||!inp.value.trim())return;
+  try{await api('POST',`/feeds/${feedId}/comments`,{content:inp.value.trim()});showFeedComments(feedId);}catch(e){toast(e.message);}
+}
+
+// ====== Buddies (饭友) ======
+async function showBuddies() {
+  navStack.push(()=>loadProfile()); setHeader('我的饭友',true);
+  const el=document.getElementById('content');
+  try {
+    const d=await api('GET','/buddies');
+    const buddies=d.buddies||[];
+    el.innerHTML=`<div style="padding:12px 16px;font-size:15px;color:#666;text-align:center">共 ${d.count||0} 位饭友</div>
+      ${buddies.length?buddies.map(b=>`<div class="conv-item" onclick="showUserProfile(${b.buddy_id})">
+        <div class="conv-avatar">${esc((b.buddy?.nickname||'?')[0])}</div>
+        <div class="conv-info"><div class="conv-name">${esc(b.buddy?.nickname||'')}</div>
+        <div class="conv-preview">一起约饭 ${b.dining_count} 次</div></div>
+        <div class="conv-time" style="color:var(--primary)">饭友</div>
+      </div>`).join(''):'<div class="empty">还没有饭友<br><small>约饭后互相标记成为饭友吧！</small></div>'}`;
+  }catch(e){el.innerHTML='<div class="empty">加载失败</div>';}
+}
+
+// Init
+if(token){enterApp();}
+// 定时刷新 badges
+setInterval(()=>{if(token)loadBadges();},30000);
+</script>
+</body>
+</html>

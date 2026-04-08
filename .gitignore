@@ -1,0 +1,22 @@
+# Backend
+backend/food_friends.db
+backend/server.log
+backend/*.db
+
+# Mobile
+mobile/node_modules/
+mobile/ios/Pods/
+mobile/android/.gradle/
+mobile/android/app/build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Build
+*.exe
+*.test
+*.out
